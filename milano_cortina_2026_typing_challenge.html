@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Milano Cortina 2026 – Speed Typing Challenge</title>
+  <style>
+    :root{
+      --bg:#06121f; --bg2:#0a1d31; --ink:#eef6ff; --muted:#b6c9e6; --accent:#46e6ff; --accent-2:#77ffa7; --accent-3:#fff176; --good:#57f2b2; --bad:#ff8b8b; --surface:#0c1f35;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Helvetica Neue,Arial,Noto Sans; color:var(--ink);
+      background: radial-gradient(1200px 800px at 20% -10%, #0d2440 0%, var(--bg2) 55%), linear-gradient(180deg, var(--bg2), var(--bg));
+      display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;}
+    .snow {position: fixed; inset: 0; pointer-events:none; overflow:hidden; z-index:0;}
+    .flake{position:absolute; top:-10px; width:6px; height:6px; border-radius:50%; background: radial-gradient(circle, #fff 0%, #cfe9ff 60%, transparent 70%); opacity:0.8; filter: blur(0.5px); animation: fall linear infinite;}
+    @keyframes fall { to { transform: translateY(110vh) translateX(var(--drift, 0px)); opacity: 0.9; } }
+    .wrap{ width:min(100%, 980px); position:relative; z-index:1; }
+    header{ text-align:center; margin-bottom:18px; }
+    h1{ margin:0 0 8px; font-weight:900; letter-spacing:0.3px; background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .subtitle{ color:var(--muted); font-size:1rem; }
+    .card{ background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); border:1px solid rgba(255,255,255,0.15); border-radius:16px; padding:18px; backdrop-filter: blur(6px); box-shadow: 0 30px 60px rgba(3,12,26,0.6);}    
+    .toolbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .left,.right{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    button, select, a.btn, input[type="text"]{ background:#0d2139; color:var(--ink); border:1px solid rgba(255,255,255,0.18); padding:10px 14px; border-radius:10px; transition: transform .05s ease, background .2s ease, border-color .2s ease, color .2s ease; text-decoration:none; display:inline-flex; gap:8px; align-items:center; }
+    input[type="text"]{ outline:none; }
+    button{ cursor:pointer; }
+    button:hover, select:hover, a.btn:hover, input[type="text"]:focus { border-color: rgba(255,255,255,0.35); }
+    button:active { transform: scale(0.98); }
+    button.primary{ background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 50%, var(--accent-3) 100%); color:#06121f; border:none; font-weight:800; letter-spacing:0.2px; }
+    button.secondary{ background:#0d2139; }
+    .stats{ display:flex; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:0.95rem; }
+    .stats b{ color:var(--ink); font-weight:800; }
+    .monospace{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace; }
+    .text-area{ position:relative; background:#0b1c31; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:16px; min-height:190px; line-height:1.8; font-size:1.18rem; overflow:hidden; }
+    .prompt{ color:var(--muted); user-select:none; white-space:pre-wrap; word-wrap:break-word; }
+    .char{ position:relative; }
+    .char.correct{ color:var(--good); }
+    .char.incorrect{ color:var(--bad); text-decoration: underline wavy rgba(255,139,139,0.5); }
+    .char.current{ background: linear-gradient(180deg, rgba(70,230,255,0.22), rgba(70,230,255,0.10)); outline:1px solid rgba(70,230,255,0.45); border-radius:4px; }
+    .input-capture{ position:absolute; inset:0; opacity:0; pointer-events:auto; }
+    .countdown{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; background: rgba(5, 12, 24, 0.78); backdrop-filter: blur(2px); z-index:3; }
+    .torch-wrap{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+    .flame{ width:90px; height:90px; border-radius:50% 50% 60% 60%; background: radial-gradient(circle at 40% 30%, #fff8e1, #ffd54f 40%, #ff9100 65%, #ff6d00 80%); box-shadow: 0 0 48px rgba(255, 174, 0, 0.55); animation: flicker 0.9s infinite ease-in-out alternate; }
+    @keyframes flicker { 0% { transform: translateY(0) scale(1); filter: hue-rotate(0deg);} 100% { transform: translateY(-4px) scale(1.03); filter: hue-rotate(-6deg);} }
+    .count-bubble{ min-width:160px; height:64px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:10px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color:#06121f; font-weight:900; font-size:2rem; border: 2px solid rgba(255,255,255,0.35); box-shadow: 0 18px 40px rgba(14,165,233,0.35); padding:0 20px; }
+    .controls{ display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; margin-top:12px; }
+    .cta{ display:flex; gap:10px; flex-wrap:wrap; }
+    .podium{ margin-top:12px; display:none; grid-template-columns: repeat(3, 1fr); gap:10px; }
+    .tile{ background:#0b1c31; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:12px; text-align:center; }
+    .tile h4{ margin:4px 0 8px; font-weight:800; }
+    .tile .big{ font-size:1.6rem; font-weight:900; }
+    .leader{ margin-top:12px; background:#0b1c31; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:12px; }
+    .leader h3{ margin:0 0 10px; }
+    .leader table{ width:100%; border-collapse:collapse; }
+    .leader th, .leader td{ padding:8px; text-align:left; border-bottom:1px dashed rgba(255,255,255,0.12); }
+    .sr-only{ position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px); white-space:nowrap;border:0;padding:0;margin:-1px; }
+    @media (max-width:680px){ .text-area{ min-height:210px; font-size:1.06rem; } .podium{ grid-template-columns: 1fr; } }
+    .confetti{ position: fixed; inset:0; pointer-events:none; display:none; z-index:4; }
+    .confetti i{ position:absolute; width:10px; height:14px; opacity:0.95; transform: translateY(-20vh) rotate(0deg); animation: confettiFall linear forwards; }
+    @keyframes confettiFall { to { transform: translateY(110vh) rotate(720deg); } }
+  </style>
+</head>
+<body>
+  <div class="snow" aria-hidden="true" id="snow"></div>
+  <div class="confetti" aria-hidden="true" id="confetti"></div>
+
+  <div class="wrap">
+    <header>
+      <h1>Milano Cortina 2026 – Speed Typing Challenge</h1>
+      <div class="subtitle">Light the torch, beat the clock, and claim your spot on the podium. ⛷️🏂🏅</div>
+    </header>
+
+    <section class="card" aria-label="Typing test">
+      <div class="toolbar">
+        <div class="left">
+          <input id="playerName" type="text" placeholder="Your name (for leaderboard)" aria-label="Your name" />
+          <button id="startBtn" class="primary" aria-label="Start test">🔥 Start</button>
+          <button id="restartBtn" class="secondary" aria-label="Restart test" disabled>↺ Restart</button>
+
+          <label for="mode" class="sr-only">Mode</label>
+          <select id="mode" title="Test mode">
+            <option value="timed" selected>Timed: 60s</option>
+            <option value="fixed">Type to Finish</option>
+          </select>
+
+          <label for="duration" class="sr-only">Duration</label>
+          <select id="duration" title="Duration (timed mode)">
+            <option value="30">30s</option>
+            <option value="45">45s</option>
+            <option value="60" selected>60s</option>
+            <option value="90">90s</option>
+          </select>
+        </div>
+
+        <div class="right stats monospace" aria-live="polite" aria-atomic="true">
+          <div>Time: <b id="timeLeft">60</b>s</div>
+          <div>WPM: <b id="wpm">0</b></div>
+          <div>Accuracy: <b id="acc">100%</b></div>
+        </div>
+      </div>
+
+      <div class="text-area" role="group" aria-label="Typing area">
+        <div id="countdown" class="countdown" aria-hidden="true">
+          <div class="torch-wrap">
+            <div class="flame" aria-hidden="true"></div>
+            <div class="count-bubble"><span id="countText">3</span></div>
+          </div>
+        </div>
+
+        <div id="prompt" class="prompt" aria-live="off">
+Following his universally lauded performance at the Paris Olympics last summer, Snoop Dogg is returning to NBCU’s coverage of the Milano Cortina 2026 Winter Olympics—bringing his signature humor and energy to the Games. From athlete interviews to on‑the‑ground moments, he’ll add fresh, fan‑first commentary that keeps the spotlight on the thrill of competition.
+        </div>
+        <textarea id="capture" class="input-capture" aria-label="Type here" spellcheck="false"></textarea>
+      </div>
+
+      <div class="controls">
+        <div class="cta">
+          <a class="btn" id="vivaBtn" href="#" target="_blank" rel="noopener">💬 Share your score on Viva Engage</a>
+        </div>
+        <div class="actions">
+          <button id="copyBtn" class="secondary" aria-label="Copy results" disabled>📋 Copy Results</button>
+          <button id="saveBtn" class="secondary" aria-label="Save to leaderboard" disabled>🏅 Save Score</button>
+          <button id="exportBtn" class="secondary" aria-label="Export leaderboard">⬇️ Export CSV</button>
+        </div>
+      </div>
+
+      <div id="podium" class="podium">
+        <div class="tile" id="tileWpm"><h4>🥇 Speed</h4><div class="big monospace" id="podWpm">0 WPM</div></div>
+        <div class="tile" id="tileAcc"><h4>🥈 Accuracy</h4><div class="big monospace" id="podAcc">100%</div></div>
+        <div class="tile" id="tileTime"><h4>🥉 Time</h4><div class="big monospace" id="podTime">—</div></div>
+      </div>
+
+      <div class="leader" id="leader">
+        <h3>🏆 Leaderboard (top 10 by WPM)</h3>
+        <table aria-label="Leaderboard">
+          <thead><tr><th>Name</th><th>WPM</th><th>Accuracy</th><th>Mode</th><th>Time</th><th>Date</th></tr></thead>
+          <tbody id="leaderBody"><tr><td colspan="6" style="color:var(--muted)">No scores yet—be the first to light the torch.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="footer-note" style="margin-top:12px; color:var(--muted); text-align:center;">
+        Tip: Switch to <strong>Type to Finish</strong> to complete the paragraph without a timer—confetti still included.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const rand = (min, max) => Math.random() * (max - min) + min;
+
+    const startBtn = $('#startBtn');
+    const restartBtn = $('#restartBtn');
+    const modeSel = $('#mode');
+    const durationSel = $('#duration');
+    const timeLeftEl = $('#timeLeft');
+    const wpmEl = $('#wpm');
+    const accEl = $('#acc');
+    const promptEl = $('#prompt');
+    const capture = $('#capture');
+    const countdown = $('#countdown');
+    const countText = $('#countText');
+    const copyBtn = $('#copyBtn');
+    const saveBtn = $('#saveBtn');
+    const exportBtn = $('#exportBtn');
+    const podium = $('#podium');
+    const podWpm = $('#podWpm');
+    const podAcc = $('#podAcc');
+    const podTime = $('#podTime');
+    const vivaBtn = $('#vivaBtn');
+    const confettiLayer = $('#confetti');
+    const snowLayer = $('#snow');
+    const playerName = $('#playerName');
+    const leaderBody = $('#leaderBody');
+
+    let originalText = '';
+    let chars = [];
+    let started = false;
+    let finished = false;
+    let timerId = null;
+    let startedAt = null;
+    let elapsedMs = 0;
+    let remaining = 60;
+    let keystrokes = 0;
+    let correct = 0;
+    let incorrect = 0;
+    let lastWpm = 0;
+    let lastAcc = 100;
+
+    function buildSnow(count = 70){
+      snowLayer.innerHTML = '';
+      for (let i=0;i<count;i++){
+        const f = document.createElement('div');
+        f.className = 'flake';
+        const size = rand(4,10);
+        f.style.left = rand(0, 100) + 'vw';
+        f.style.width = size + 'px';
+        f.style.height = size + 'px';
+        f.style.animationDuration = rand(6, 14) + 's';
+        f.style.animationDelay = rand(-10, 0) + 's';
+        f.style.setProperty('--drift', rand(-40,40) + 'px');
+        snowLayer.appendChild(f);
+      }
+    }
+
+    function burstConfetti(particles = 140){
+      confettiLayer.innerHTML = '';
+      confettiLayer.style.display = 'block';
+      const colors = ['#46e6ff','#77ffa7','#fff176','#ff8b8b','#a78bfa','#f9a8d4'];
+      for (let i=0;i<particles;i++){
+        const piece = document.createElement('i');
+        const left = rand(5, 95);
+        const dur = rand(1.2, 2.4);
+        const delay = rand(0, 0.25);
+        const size = rand(8,14);
+        piece.style.left = left + 'vw';
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = dur + 's';
+        piece.style.animationDelay = delay + 's';
+        piece.style.width = size + 'px';
+        piece.style.height = (size * 1.3) + 'px';
+        confettiLayer.appendChild(piece);
+      }
+      setTimeout(()=>{ confettiLayer.style.display = 'none'; }, 2600);
+    }
+
+    function resetState() {
+      started = false; finished = false; timerId && clearInterval(timerId); timerId = null; startedAt = null; elapsedMs = 0; keystrokes = 0; correct = 0; incorrect = 0;
+      capture.value = ''; capture.disabled = true; copyBtn.disabled = true; restartBtn.disabled = true; startBtn.disabled = false; saveBtn.disabled = true; podium.style.display = 'none';
+      const isTimed = modeSel.value === 'timed'; remaining = Number(durationSel.value); timeLeftEl.textContent = isTimed ? remaining : '—';
+      wpmEl.textContent = '0'; accEl.textContent = '100%'; lastWpm = 0; lastAcc = 100;
+      originalText = promptEl.textContent.replace(/\s+/g, ' ').trim();
+      promptEl.innerHTML = '';
+      chars = originalText.split('').map((c, i) => { const span = document.createElement('span'); span.className = 'char'; span.setAttribute('data-idx', i); span.textContent = c; promptEl.appendChild(span); return span; });
+      if (chars.length) chars[0].classList.add('current');
+    }
+
+    function torchCountdownThenBegin() {
+      countdown.style.display = 'flex';
+      const ticks = ['3','2','1','Go!'];
+      let idx = 0; countText.textContent = ticks[idx];
+      const Ctx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
+      function beep(freq=660, dur=0.12){ if (!Ctx) return; const o = Ctx.createOscillator(); const g = Ctx.createGain(); o.frequency.value = freq; o.type = 'triangle'; o.connect(g); g.connect(Ctx.destination); g.gain.setValueAtTime(0.001, Ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.12, Ctx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.001, Ctx.currentTime + dur); o.start(); o.stop(Ctx.currentTime + dur); }
+      const interval = setInterval(()=>{ if (idx < ticks.length-1){ beep(500 + idx*80, 0.12); idx++; countText.textContent = ticks[idx]; } else { beep(880, 0.18); clearInterval(interval); countdown.style.display = 'none'; beginTest(); } }, 800);
+    }
+
+    function beginTest() {
+      started = true; finished = false; capture.disabled = false; capture.focus({ preventScroll: true }); restartBtn.disabled = false; startBtn.disabled = true;
+      startedAt = performance.now();
+      if (modeSel.value === 'timed') {
+        remaining = Number(durationSel.value); timeLeftEl.textContent = remaining;
+        timerId = setInterval(() => { const now = performance.now(); elapsedMs = now - startedAt; const elapsedSec = Math.floor(elapsedMs / 1000); const secsLeft = Math.max(0, Number(durationSel.value) - elapsedSec); remaining = secsLeft; timeLeftEl.textContent = secsLeft; if (secsLeft <= 0) finishTest(true); else updateMetrics(); }, 250);
+      } else {
+        timeLeftEl.textContent = '—'; timerId = setInterval(() => { elapsedMs = performance.now() - startedAt; updateMetrics(); }, 250);
+      }
+    }
+
+    function updateMetrics() {
+      const minutes = Math.max(0.001, (elapsedMs || 1) / 60000);
+      const netWpm = Math.max(0, Math.round((correct / 5) / minutes)); lastWpm = netWpm; wpmEl.textContent = String(netWpm);
+      const totalTyped = Math.max(1, keystrokes);
+      const accuracy = Math.max(0, Math.min(100, Math.round((correct / totalTyped) * 100))); lastAcc = accuracy; accEl.textContent = `${accuracy}%`;
+    }
+
+    function finishTest(timeExpired=false) {
+      if (finished) return; finished = true; started = false; timerId && clearInterval(timerId); timerId = null; capture.disabled = true; copyBtn.disabled = false; saveBtn.disabled = false; startBtn.disabled = true; elapsedMs = (elapsedMs || (performance.now() - startedAt)); updateMetrics();
+      if (modeSel.value === 'fixed' && !timeExpired) { const idx = capture.value.length; for (let i = idx; i < chars.length; i++) { const span = chars[i]; span.classList.remove('current'); if (!span.classList.contains('correct') && !span.classList.contains('incorrect')) { span.classList.add('incorrect'); incorrect++; keystrokes++; } } updateMetrics(); }
+      podWpm.textContent = `${lastWpm} WPM`; podAcc.textContent = `${lastAcc}%`; podTime.textContent = modeSel.value === 'timed' ? `${Number(durationSel.value)}s` : `${(elapsedMs/1000).toFixed(1)}s`; podium.style.display = 'grid'; burstConfetti(160);
+    }
+
+    function handleInput(e) {
+      if (!started || finished) return; const val = capture.value; const idx = val.length - 1; const lastLen = handleInput.lastLen ?? 0; handleInput.lastLen = val.length;
+      if (val.length < lastLen) { const bIdx = val.length; if (bIdx < chars.length) { const span = chars[bIdx]; span.classList.remove('correct', 'incorrect'); $$('.char.current').forEach(s => s.classList.remove('current')); span.classList.add('current'); recomputeStatsFromScratch(); } return; }
+      const i = idx; if (i < 0) return; if (i >= chars.length) { keystrokes++; updateMetrics(); return; }
+      const expected = chars[i].textContent; const actual = val[i]; chars[i].classList.remove('current'); if (actual === expected) { chars[i].classList.add('correct'); correct++; } else { chars[i].classList.add('incorrect'); incorrect++; } keystrokes++;
+      const nextIdx = i + 1; if (nextIdx < chars.length) chars[nextIdx].classList.add('current'); updateMetrics(); if (modeSel.value === 'fixed' && val.length >= chars.length) { finishTest(false); }
+    }
+
+    function recomputeStatsFromScratch() {
+      const typed = capture.value.split(''); correct = 0; incorrect = 0; keystrokes = typed.length; chars.forEach(c => c.classList.remove('correct', 'incorrect', 'current')); for (let i=0;i<typed.length && i<chars.length;i++){ if (typed[i] === chars[i].textContent) { chars[i].classList.add('correct'); correct++; } else { chars[i].classList.add('incorrect'); incorrect++; } } const nextIdx = Math.min(typed.length, chars.length-1); if (chars[nextIdx]) chars[nextIdx].classList.add('current'); updateMetrics();
+    }
+
+    // Leaderboard (LocalStorage)
+    function getBoard(){ try { return JSON.parse(localStorage.getItem('olympic_typing_board')||'[]'); } catch { return []; } }
+    function setBoard(data){ localStorage.setItem('olympic_typing_board', JSON.stringify(data)); }
+    function renderBoard(){ const data = getBoard(); if (!data.length){ leaderBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">No scores yet—be the first to light the torch.</td></tr>'; return; } leaderBody.innerHTML = data.map(r=>`<tr><td>${r.name||'—'}</td><td>${r.wpm}</td><td>${r.acc}%</td><td>${r.mode}</td><td>${r.time}</td><td>${new Date(r.when).toLocaleString()}</td></tr>`).join(''); }
+
+    function saveScore(){ const name = (playerName.value||'Anonymous').trim().slice(0,60); const record = { name, wpm:lastWpm, acc:lastAcc, mode: (modeSel.value==='timed'?`Timed (${durationSel.value}s)`:'Type to Finish'), time: (modeSel.value==='timed'? `${Number(durationSel.value)}s` : `${(elapsedMs/1000).toFixed(1)}s`), when: Date.now() }; const data = getBoard(); data.push(record); data.sort((a,b)=> b.wpm - a.wpm || b.acc - a.acc); setBoard(data.slice(0,10)); renderBoard(); }
+
+    function exportCSV(){ const rows = [['Name','WPM','Accuracy','Mode','Time','Date']].concat(getBoard().map(r=>[r.name,r.wpm,r.acc+'%',r.mode,r.time,new Date(r.when).toISOString()])); const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'); const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'olympic_typing_leaderboard.csv'; a.click(); URL.revokeObjectURL(url); }
+
+    startBtn.addEventListener('click', () => { if (started) return; resetState(); torchCountdownThenBegin(); });
+    restartBtn.addEventListener('click', () => { resetState(); });
+    modeSel.addEventListener('change', () => { const isTimed = modeSel.value === 'timed'; durationSel.disabled = !isTimed; timeLeftEl.textContent = isTimed ? durationSel.value : '—'; if (!started) updateMetrics(); });
+    durationSel.addEventListener('change', () => { if (!started) timeLeftEl.textContent = durationSel.value; });
+    capture.addEventListener('input', handleInput);
+    capture.addEventListener('blur', () => { if (modeSel.value === 'fixed' && capture.value.length >= chars.length) finishTest(false); });
+    copyBtn.addEventListener('click', async () => { const payload = [ 'Milano Cortina 2026 Typing Challenge', `Mode: ${modeSel.value === 'timed' ? `Timed (${durationSel.value}s)` : 'Type to Finish'}`, `WPM: ${lastWpm}`, `Accuracy: ${lastAcc}%`, `Time: ${modeSel.value === 'timed' ? (Number(durationSel.value)) + 's' : `${(elapsedMs/1000).toFixed(1)}s`}`, ].join('\n'); try{ await navigator.clipboard.writeText(payload); copyBtn.textContent = 'Copied! 🏅'; setTimeout(()=>copyBtn.textContent='📋 Copy Results', 1200); }catch(err){ copyBtn.textContent = 'Copy failed'; setTimeout(()=>copyBtn.textContent='📋 Copy Results', 1200); } });
+    saveBtn.addEventListener('click', ()=>{ saveScore(); saveBtn.disabled = true; });
+    exportBtn.addEventListener('click', exportCSV);
+
+    window.addEventListener('load', () => { durationSel.disabled = modeSel.value !== 'timed'; resetState(); buildSnow(70); $('.text-area').addEventListener('click', () => { if (started) capture.focus({ preventScroll:true }); }); renderBoard(); });
+    startBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') startBtn.click(); });
+    if (!vivaBtn || vivaBtn.getAttribute('href') === '#') vivaBtn.style.display = 'none';
+  </script>
+</body>
+</html>
